@@ -32,20 +32,29 @@ export function AboutPage({ language }: AboutPageProps) {
     const panel = track?.firstElementChild;
     if (!track || !panel) return;
 
+    let frame: number | undefined;
     const updateStory = () => {
+      frame = undefined;
       const { top } = track.getBoundingClientRect();
       const stickyOffset = Number.parseFloat(getComputedStyle(panel).top) || 0;
       const pinDistance = track.offsetHeight - panel.clientHeight;
       const progress = (stickyOffset - top) / Math.max(1, pinDistance);
-      track.dataset.storyStage = progress >= 0.62 ? "now" : progress >= 0.24 ? "then" : "blank";
+      const scrollProgress = String(Math.max(0, Math.min(1, progress)));
+      if (track.style.getPropertyValue("--story-progress") !== scrollProgress) {
+        track.style.setProperty("--story-progress", scrollProgress);
+      }
     };
 
+    const scheduleUpdate = () => {
+      frame ??= window.requestAnimationFrame(updateStory);
+    };
     updateStory();
-    window.addEventListener("scroll", updateStory, { passive: true });
-    window.addEventListener("resize", updateStory);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
     return () => {
-      window.removeEventListener("scroll", updateStory);
-      window.removeEventListener("resize", updateStory);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
     };
   }, []);
 

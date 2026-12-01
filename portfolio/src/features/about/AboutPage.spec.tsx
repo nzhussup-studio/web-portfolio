@@ -11,7 +11,7 @@ vi.mock("./aboutApi", async (importOriginal) => ({
 }));
 
 describe("AboutPage", () => {
-  it("starts blank and reveals Then and Now at separate scroll points", () => {
+  it("updates story progress directly when scrolling past the reveal points", async () => {
     renderWithApp(<AboutPage language="en" />);
     const story = screen.getByRole("region", { name: "portfolio.about.story.title" });
     const bounds = vi.spyOn(story, "getBoundingClientRect");
@@ -19,15 +19,15 @@ describe("AboutPage", () => {
 
     bounds.mockReturnValue(new DOMRect(0, 0));
     fireEvent.scroll(window);
-    expect(story).toHaveAttribute("data-story-stage", "blank");
+    expect(story).toHaveStyle("--story-progress: 0");
 
     bounds.mockReturnValue(new DOMRect(0, -120));
     fireEvent.scroll(window);
-    expect(story).toHaveAttribute("data-story-stage", "then");
+    await waitFor(() => expect(story).toHaveStyle("--story-progress: 0.3"));
 
-    bounds.mockReturnValue(new DOMRect(0, -280));
+    bounds.mockReturnValue(new DOMRect(0, -500));
     fireEvent.scroll(window);
-    expect(story).toHaveAttribute("data-story-stage", "now");
+    await waitFor(() => expect(story).toHaveStyle("--story-progress: 1"));
   });
 
   it("renders the introduction and requests the selected-language summary", async () => {
