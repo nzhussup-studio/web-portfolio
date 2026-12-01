@@ -34,7 +34,7 @@
 .beyond-photo-primary img { aspect-ratio: 4 / 5; object-position: center 42%; }
 .beyond-photo-secondary { margin-top: 5rem; }
 .beyond-photo-secondary img { aspect-ratio: 4 / 5; object-position: center; }
-.nerd-note { display: grid; justify-items: center; gap: 1.25rem; padding: clamp(2.5rem, 5vw, 4.5rem) 0; text-align: center; }
+.nerd-note { display: grid; justify-items: center; gap: 1.25rem; padding: clamp(2.5rem, 5vw, 4.5rem) 0; border-top: 1px solid var(--line); text-align: center; }
 .nerd-note .code-label { margin-bottom: .45rem; }
 .nerd-note h2 { margin: 0; font-size: clamp(1.35rem, 2vw, 2rem); letter-spacing: -.035em; }
 .nerd-note > p { display: flex; align-items: center; justify-content: center; gap: 1rem; max-width: 42rem; margin: 0; color: var(--muted); line-height: 1.65; }
@@ -73,6 +73,20 @@
 @media (max-width: 520px) { .beyond-gallery { grid-template-columns: 1fr; } .beyond-photo-secondary { margin-top: 0; } }
 @media (max-width: 420px) { .summary-action { display: grid; grid-template-columns: 1fr; } .summary-action .ui-button { width: 100%; } .story-route { gap: .75rem; } .story-route i { flex: 1; width: auto; } }
 @media (hover: none) { .beyond-photo:hover img { transform: none; } }
+
+.beyond-grid {
+  border-top: 1px solid var(--line);
+}
+
+.story-grid::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: max(var(--page-gutter), calc((100% - var(--content-width)) / 2));
+  block-size: 1px;
+  background: var(--line);
+}
+
 .story-track::after {
   content: "";
   display: block;
