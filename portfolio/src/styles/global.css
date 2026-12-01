@@ -120,10 +120,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 @keyframes editorial-reveal { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: translateY(0); } }
 @supports (animation-timeline: view()) {
   .summary-output,
-  .profile-index > header,
-  .profile-index-row,
-  .story-grid > header,
-  .story-copy article,
   .beyond-grid > div:first-child,
   .beyond-copy,
   .beyond-photo,
@@ -150,10 +146,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
   @supports (animation-timeline: view()) {
     .summary-output,
-    .profile-index > header,
-    .profile-index-row,
-    .story-grid > header,
-    .story-copy article,
     .beyond-grid > div:first-child,
     .beyond-copy,
     .beyond-photo,
@@ -175,5 +167,5 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .summary-output, .profile-index > header, .profile-index-row, .story-grid > header, .story-copy article, .beyond-grid > div:first-child, .beyond-copy, .beyond-photo, .nerd-note, .linear-section > .section-heading, .cv-row, .skill-row, .certificate-row, .project-row, .album-preview, .album-detail > header, .photo-grid button { animation: none !important; }
+  .summary-output, .beyond-grid > div:first-child, .beyond-copy, .beyond-photo, .nerd-note, .linear-section > .section-heading, .cv-row, .skill-row, .certificate-row, .project-row, .album-preview, .album-detail > header, .photo-grid button { animation: none !important; }
 }

@@ -11,11 +11,32 @@ vi.mock("./aboutApi", async (importOriginal) => ({
 }));
 
 describe("AboutPage", () => {
+  it("starts blank and reveals Then and Now at separate scroll points", () => {
+    renderWithApp(<AboutPage language="en" />);
+    const story = screen.getByRole("region", { name: "portfolio.about.story.title" });
+    const bounds = vi.spyOn(story, "getBoundingClientRect");
+    vi.spyOn(story, "offsetHeight", "get").mockReturnValue(400);
+
+    bounds.mockReturnValue(new DOMRect(0, 0));
+    fireEvent.scroll(window);
+    expect(story).toHaveAttribute("data-story-stage", "blank");
+
+    bounds.mockReturnValue(new DOMRect(0, -120));
+    fireEvent.scroll(window);
+    expect(story).toHaveAttribute("data-story-stage", "then");
+
+    bounds.mockReturnValue(new DOMRect(0, -280));
+    fireEvent.scroll(window);
+    expect(story).toHaveAttribute("data-story-stage", "now");
+  });
+
   it("renders the introduction and requests the selected-language summary", async () => {
     vi.mocked(fetchSummary).mockResolvedValue("A concise summary.");
     renderWithApp(<AboutPage language="en" />);
 
     expect(screen.getByRole("heading", { level: 1, name: "portfolio.about.title" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "portfolio.about.factsTitle" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "portfolio.about.story.title" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "portfolio.about.generate" }));
     await waitFor(() => expect(fetchSummary).toHaveBeenCalledWith("en", expect.any(AbortSignal)));
     expect(screen.getByText("ai.summary / live")).toBeInTheDocument();

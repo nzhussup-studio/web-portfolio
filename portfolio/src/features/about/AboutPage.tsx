@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Layers3, MapPin, Pause, Play, RefreshCw, Sparkles, SquareTerminal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Pause, Play, Sparkles, SquareTerminal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Language } from "@/app/preferences";
 import { queryKeys } from "@/api";
@@ -18,19 +18,36 @@ type AboutPageProps = {
   language: Language;
 };
 
-const profileFacts = [
-  { key: "vienna", Icon: MapPin },
-  { key: "systems", Icon: Layers3 },
-  { key: "learning", Icon: RefreshCw },
-] as const;
-
 export function AboutPage({ language }: AboutPageProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [requestedLanguage, setRequestedLanguage] = useState<Language | null>(null);
   const [visibleCharacters, setVisibleCharacters] = useState(0);
   const [paused, setPaused] = useState(false);
+  const storyTrackRef = useRef<HTMLElement>(null);
   const requested = requestedLanguage === language;
+
+  useEffect(() => {
+    const track = storyTrackRef.current;
+    const panel = track?.firstElementChild;
+    if (!track || !panel) return;
+
+    const updateStory = () => {
+      const { top } = track.getBoundingClientRect();
+      const stickyOffset = Number.parseFloat(getComputedStyle(panel).top) || 0;
+      const pinDistance = track.offsetHeight - panel.clientHeight;
+      const progress = (stickyOffset - top) / Math.max(1, pinDistance);
+      track.dataset.storyStage = progress >= 0.62 ? "now" : progress >= 0.24 ? "then" : "blank";
+    };
+
+    updateStory();
+    window.addEventListener("scroll", updateStory, { passive: true });
+    window.addEventListener("resize", updateStory);
+    return () => {
+      window.removeEventListener("scroll", updateStory);
+      window.removeEventListener("resize", updateStory);
+    };
+  }, []);
 
   const summary = useQuery({
     queryKey: queryKeys.about.summary(language),
@@ -102,7 +119,6 @@ export function AboutPage({ language }: AboutPageProps) {
                 {t("portfolio.about.regenerate")}
               </Button>
             )}
-            <span className="ready-label">{t("portfolio.about.ready")}</span>
           </div>
         </div>
 
@@ -129,44 +145,25 @@ export function AboutPage({ language }: AboutPageProps) {
         </section>
       )}
 
-      <section className="profile-index" aria-labelledby="profile-index-title">
-        <header>
-          <CodeLabel tone="accent">{"// profile"}</CodeLabel>
-          <h2 id="profile-index-title">{t("portfolio.about.factsTitle")}</h2>
-        </header>
-        <dl>
-          {profileFacts.map(({ key, Icon }) => (
-            <div className="profile-index-row" key={key}>
-              <dt>
-                {t(`portfolio.about.facts.${key}.label`)}
-                <Icon aria-hidden="true" />
-              </dt>
-              <dd>
-                <strong>{t(`portfolio.about.facts.${key}.title`)}</strong>
-                <span>{t(`portfolio.about.facts.${key}.text`)}</span>
-              </dd>
+      <section ref={storyTrackRef} className="story-track" aria-labelledby="story-title">
+        <div className="story-grid">
+          <header>
+            <CodeLabel tone="accent">{"// the route here"}</CodeLabel>
+            <h2 id="story-title">{t("portfolio.about.story.title")}</h2>
+            <div className="story-route" aria-hidden="true">
+              <span>01</span><i /><span>02</span>
             </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="story-grid" aria-labelledby="story-title">
-        <header>
-          <CodeLabel tone="accent">{"// the route here"}</CodeLabel>
-          <h2 id="story-title">{t("portfolio.about.story.title")}</h2>
-          <div className="story-route" aria-hidden="true">
-            <span>01</span><i /><span>02</span>
+          </header>
+          <div className="story-copy">
+            <article>
+              <span>{t("portfolio.about.story.then")}</span>
+              <p>{t("portfolio.about.story.text1")}</p>
+            </article>
+            <article className="story-now">
+              <span>{t("portfolio.about.story.now")}</span>
+              <p>{t("portfolio.about.story.text2")}</p>
+            </article>
           </div>
-        </header>
-        <div className="story-copy">
-          <article>
-            <span>{t("portfolio.about.story.then")}</span>
-            <p>{t("portfolio.about.story.text1")}</p>
-          </article>
-          <article>
-            <span>{t("portfolio.about.story.now")}</span>
-            <p>{t("portfolio.about.story.text2")}</p>
-          </article>
         </div>
       </section>
 
@@ -183,11 +180,11 @@ export function AboutPage({ language }: AboutPageProps) {
           <div className="beyond-gallery">
             <figure className="beyond-photo beyond-photo-primary">
               <img src={mountainsPhoto} alt={t("portfolio.about.beyond.mountainAlt")} />
-              <figcaption>01 / mountains — reset perspective</figcaption>
+              <figcaption>01 / {t("portfolio.about.beyond.mountains")}</figcaption>
             </figure>
             <figure className="beyond-photo beyond-photo-secondary">
               <img src={forestPhoto} alt={t("portfolio.about.beyond.hikeAlt")} />
-              <figcaption>02 / trail — keep moving</figcaption>
+              <figcaption>02 / {t("portfolio.about.beyond.woods")}</figcaption>
             </figure>
           </div>
         </div>
