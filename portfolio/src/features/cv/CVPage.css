@@ -1,8 +1,27 @@
 .cv-download-button { align-self: flex-end; }
-.section-nav { position: sticky; top: var(--header-height); z-index: 30; display: flex; flex-wrap: wrap; gap: 0 2.5rem; margin-inline: calc(50% - 50vw); padding-inline: max(var(--page-gutter), calc((100vw - var(--content-width)) / 2)); overflow: visible; background: color-mix(in srgb, var(--background) 90%, transparent); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); box-shadow: 0 8px 24px color-mix(in srgb, var(--text) 3%, transparent); }
+.section-nav { position: sticky; top: var(--header-height); z-index: 30; display: flex; flex-wrap: wrap; gap: 0 2.5rem; margin-inline: calc(50% - 50vw); padding-inline: max(var(--page-gutter), calc((100vw - var(--content-width)) / 2)); overflow: visible; background: var(--background); border-bottom: 1px solid var(--line); }
 .section-nav a { position: relative; text-decoration: none; color: var(--muted); padding: 1.1rem 0; white-space: nowrap; transition: color .2s ease; }
 .section-nav a:hover, .section-nav a:focus-visible, .section-nav a.is-active { color: var(--text); }
-.cv-progress { position: absolute; right: max(var(--page-gutter), calc((100vw - var(--content-width)) / 2)); bottom: -2px; left: max(var(--page-gutter), calc((100vw - var(--content-width)) / 2)); }
+.cv-progress { display: none; }
+
+@supports (animation-timeline: scroll(root block)) {
+  .cv-progress {
+    display: block;
+    position: absolute;
+    inset-inline: max(var(--page-gutter), calc((100vw - var(--content-width)) / 2));
+    bottom: -2px;
+  }
+
+  .cv-progress i {
+    animation: cv-reading-progress auto linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes cv-reading-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 .linear-section { scroll-margin-top: calc(var(--header-height) + 5rem); padding: clamp(3.5rem, 7vw, 7rem) 0 0; }
 .cv-row { display: grid; grid-template-columns: minmax(12rem, 2fr) minmax(0, 7fr); gap: 2rem; padding: 1.6rem 1rem; border-top: 1px solid var(--line); transition: background .2s ease; }
 .cv-row:hover, .skill-row:hover, .certificate-row:hover { background: color-mix(in srgb, var(--surface) 72%, transparent); }

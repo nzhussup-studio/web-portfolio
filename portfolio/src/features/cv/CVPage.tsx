@@ -17,6 +17,7 @@ import { calculateScrollProgress } from "./cvNavigation";
 import "./CVPage.css";
 
 const sections = ["experience", "education", "skills", "certificates"] as const;
+const sectionsBottomUp = [...sections].reverse();
 
 export function CVPage() {
   const { t, i18n } = useTranslation();
@@ -28,7 +29,6 @@ export function CVPage() {
   const queries = [work, education, skills, certificates];
   const isInitialLoading = queries.every((query) => query.isPending);
   const progressRef = useRef<HTMLSpanElement>(null);
-  const progressFillRef = useRef<HTMLElement>(null);
   const [activeSection, setActiveSection] = useState<(typeof sections)[number]>("experience");
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfFailed, setPdfFailed] = useState(false);
@@ -65,20 +65,26 @@ export function CVPage() {
 
   useEffect(() => {
     let animationFrame = 0;
+    const supportsScrollTimeline = window.CSS?.supports?.("animation-timeline", "scroll(root block)");
 
     const updateScrollState = () => {
-      const root = document.documentElement;
-      const progress = calculateScrollProgress(window.scrollY, root.scrollHeight, root.clientHeight);
-
-      progressFillRef.current?.style.setProperty("transform", `scaleX(${progress / 100})`);
-      progressRef.current?.setAttribute("aria-valuenow", String(Math.round(progress)));
-
       const activationLine = Math.min(window.innerHeight * 0.35, 280);
-      const current = [...sections].reverse().find((section) => {
+      const current = sectionsBottomUp.find((section) => {
         const element = document.getElementById(section);
         return element ? element.getBoundingClientRect().top <= activationLine : false;
       });
       const nextSection = current ?? "experience";
+
+      const progressBar = progressRef.current;
+      if (supportsScrollTimeline && progressBar) {
+        const root = document.documentElement;
+        const progress = calculateScrollProgress(window.scrollY, root.scrollHeight, root.clientHeight);
+        const roundedProgress = String(Math.round(progress));
+        if (progressBar.getAttribute("aria-valuenow") !== roundedProgress) {
+          progressBar.setAttribute("aria-valuenow", roundedProgress);
+        }
+      }
+
       setActiveSection((previousSection) => previousSection === nextSection ? previousSection : nextSection);
     };
 
@@ -147,7 +153,6 @@ export function CVPage() {
         ))}
         <ProgressBar
           rootRef={progressRef}
-          fillRef={progressFillRef}
           className="cv-progress"
           label={t("portfolio.cv.progress")}
         />
