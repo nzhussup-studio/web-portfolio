@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.4.0](https://github.com/nzhussup/personal-website/compare/v3.3.0...v3.4.0) (2026-12-07)
+
+
+### Features
+
+* add section break lines ([632abff](https://github.com/nzhussup/personal-website/commit/632abff36dc27e8a0e8c92e318ba8e38bc9c9fda))
+* make progress bar in cv page smoother in all browsers ([459790a](https://github.com/nzhussup/personal-website/commit/459790a1b2433e7e9b4cce4124c036479d151c23))
+* refactor about page ([1954d73](https://github.com/nzhussup/personal-website/commit/1954d733ed800f7f08d98d2ba835834fd93c29da))
+* refactor about page ([220d2e2](https://github.com/nzhussup/personal-website/commit/220d2e2149123ad7ee3d2c6098e3985c85277107))
+* update ci to match new namespace ([4f107f8](https://github.com/nzhussup/personal-website/commit/4f107f8b09c71a4fa159ea8ccaf43e936637fab8))
+* update logo ([be1be37](https://github.com/nzhussup/personal-website/commit/be1be375d5a447b3cc1a38b80fb2567a7b05832b))
+
 ## [3.3.0](https://github.com/nzhussup/personal-website/compare/v3.2.0...v3.3.0) (2026-11-10)
 
 
