@@ -13,7 +13,7 @@ export type TerminalData = {
   links?: { name: string; url: string }[];
 };
 
-export type TerminalResult = { lines?: string[]; cwd?: string; clear?: boolean; exit?: boolean; showHistory?: boolean; openUrl?: string };
+export type TerminalResult = { lines?: string[]; cwd?: string; clear?: boolean; exit?: boolean; showHistory?: boolean; openUrl?: string; showBrand?: boolean };
 
 const directoryChildren: Record<string, string[]> = {
   "~": ["about/", "cv/", "projects/", "albums/", "links/"],
@@ -218,19 +218,19 @@ function neofetch(data: TerminalData) {
   const certificateCount = data.certificates?.length ?? 0;
   const albumCount = data.albums?.length ?? 0;
   return [
-    "███╗   ██╗███████╗    nurzhanat@studio",
-    "████╗  ██║╚══███╔╝    ----------------",
-    "██╔██╗ ██║  ███╔╝     OS: NZHUSSUP Studio System",
-    "██║╚██╗██║ ███╔╝      Host: nzhussup.dev",
-    "██║ ╚████║███████╗     Kernel: portfolio-web",
-    "╚═╝  ╚═══╝╚══════╝     Shell: bash 5.x",
-    "                       Interface: terminal",
-    "                       Role: Software Engineer",
-    "                       Location: Vienna, Austria",
-    `                       Projects: ${projectCount}`,
-    `                       Certificates: ${certificateCount}`,
-    `                       Albums: ${albumCount}`,
-    "                       Theme: mineral graphite",
+    "nurzhanat@studio",
+    "----------------",
+    "OS: NZHUSSUP Studio System",
+    "Host: nzhussup.dev",
+    "Kernel: portfolio-web",
+    "Shell: bash 5.x",
+    "Interface: terminal",
+    "Role: Software Engineer",
+    "Location: Vienna, Austria",
+    `Projects: ${projectCount}`,
+    `Certificates: ${certificateCount}`,
+    `Albums: ${albumCount}`,
+    "Theme: mineral graphite",
     "",
     "● ● ● ● ● ● ● ●",
   ];
@@ -249,7 +249,7 @@ export function executeTerminalCommand(rawInput: string, cwd: string, data: Term
   if (command === "echo") return { lines: [args.join(" ")] };
   if (command === "whoami") return { lines: ["nurzhanat"] };
   if (command === "pwd") return { lines: [displayPath(cwd)] };
-  if (command === "neofetch") return { lines: neofetch(data) };
+  if (command === "neofetch") return { lines: neofetch(data), showBrand: true };
   if (command === "help") return { lines: [
     "GNU bash, version 5.x — portfolio shell", "", "Available commands:",
     "  ls [-la]       list directory contents", "  cd <path>      change directory", "  cat <file>     print a file",

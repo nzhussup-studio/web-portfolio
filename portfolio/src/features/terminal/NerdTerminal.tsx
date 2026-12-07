@@ -8,7 +8,7 @@ import { profile } from "@/app/profile";
 import { completeTerminalInput, executeTerminalCommand, type TerminalData } from "./terminalEngine";
 import "./NerdTerminal.css";
 
-type TerminalLine = { id: number; kind: "system" | "prompt" | "output" | "error"; text: string };
+type TerminalLine = { id: number; kind: "system" | "prompt" | "output" | "error" | "neofetch"; text: string };
 
 const initialLines: TerminalLine[] = [
   { id: 1, kind: "system", text: "NZHUSSUP STUDIO SYSTEM" },
@@ -106,7 +106,9 @@ export function NerdTerminal({ onExit }: { onExit: () => void }) {
     setLines((current) => [
       ...current,
       append("prompt", `nurzhanat@studio:${cwd}$ ${command}`),
-      ...output.map((line) => append(isError ? "error" : "output", line)),
+      ...(result.showBrand
+        ? [append("neofetch", output.join("\n"))]
+        : output.map((line) => append(isError ? "error" : "output", line))),
     ]);
     if (result.cwd) setCwd(result.cwd);
   }
@@ -175,14 +177,26 @@ export function NerdTerminal({ onExit }: { onExit: () => void }) {
       onAnimationEnd={finishPowerAnimation}
     >
       <header className="terminal-bar">
-        <div className="terminal-brand"><span aria-hidden="true">NZ.</span> NZHUSSUP STUDIO SYSTEM</div>
+        <div className="terminal-brand">
+          <img src="/brand/nz-dark.svg" width={32} height={32} alt="" />
+          NZHUSSUP STUDIO SYSTEM
+        </div>
         <button type="button" onClick={() => setClosing(true)} aria-label="Exit Nerd Mode" disabled={closing}>
           <LogOut aria-hidden="true" />
           <span>Exit</span>
         </button>
       </header>
       <div className="terminal-screen" role="log" aria-live="polite" aria-relevant="additions">
-        {lines.map((line) => <div className={`terminal-line terminal-${line.kind}`} key={line.id}>{line.text || "\u00a0"}</div>)}
+        {lines.map((line) => (
+          <div className={`terminal-line terminal-${line.kind}`} key={line.id}>
+            {line.kind === "neofetch" ? (
+              <>
+                <img src="/brand/nz-dark.svg" width={144} height={144} alt="" />
+                <div>{line.text}</div>
+              </>
+            ) : line.text || "\u00a0"}
+          </div>
+        ))}
         <label className="terminal-input-row">
           <span aria-hidden="true">nurzhanat@studio:{cwd}$</span>
           <span className="sr-only">Terminal command</span>
