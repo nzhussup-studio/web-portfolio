@@ -100,8 +100,8 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             set -eu
-            kubectl rollout restart deployment/web-portfolio
-            kubectl rollout status deployment/web-portfolio --timeout=180s
+            kubectl -n prd rollout restart deployment/prd-web-portfolio
+            kubectl -n prd rollout status deployment/prd-web-portfolio --timeout=180s
 
   release:
     name: Create GitHub Release
